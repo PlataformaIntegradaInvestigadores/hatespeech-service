@@ -32,6 +32,30 @@ def test_health_offline_si_el_modelo_falla(client):
     assert "sin GPU" in r.json()["detail"]
 
 
+def test_classify_503_si_el_backend_no_responde(client):
+    from app.application.ports import ClassifierUnavailable
+
+    class Caido:
+        name = "ollama"
+        ready = True
+
+        def predict(self, text, explain=True):
+            raise ClassifierUnavailable("Ollama no disponible")
+
+    real = client.app.state.classifier
+    client.app.state.classifier = Caido()
+    try:
+        r = client.post(
+            f"{API}/classify",
+            json={"text": "x", "content_type": "post", "content_id": 1},
+            headers=internal(),
+        )
+    finally:
+        client.app.state.classifier = real
+    assert r.status_code == 503
+    assert "Ollama no disponible" in r.json()["detail"]
+
+
 def test_health_offline_si_la_bd_falla(client):
     class Roto:
         def connect(self):

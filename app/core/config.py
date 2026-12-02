@@ -19,13 +19,18 @@ class Settings(BaseSettings):
     BACKEND_CORS_ORIGINS: list[str] = ["http://localhost:8082", "http://127.0.0.1:8082"]
 
     # --- Modelo ---------------------------------------------------------------
-    MODEL_BACKEND: Literal["qwen", "mock"] = "mock"
+    MODEL_BACKEND: Literal["qwen", "ollama", "mock"] = "mock"
     BASE_MODEL: str = "Qwen/Qwen2.5-3B-Instruct"
     ADAPTER_PATH: str = "/models/qlora_qwen25_3b_es_ecu"
     MODEL_VERSION: str = "qlora-qwen25-3b-es-ecu-config3"
     MAX_LENGTH: int = 128
     EXPLANATION_ENABLED: bool = True
     EXPLANATION_TOP_K: int = Field(default=8, ge=1, le=50)
+    # Backend "ollama": modelo genérico, sin GPU (staging). No es el de la TIC.
+    OLLAMA_URL: str = "http://ollama:11434"
+    OLLAMA_MODEL: str = "gemma3:4b"
+    OLLAMA_TIMEOUT: float = Field(default=120.0, gt=0)
+    OLLAMA_KEEP_ALIVE: str = "30m"
 
     # --- Umbrales (congelados en validación) ----------------------------------
     # p(odio) >= 0.5 -> etiqueta "odio" (umbral de clase usado en la evaluación).

@@ -24,6 +24,11 @@ class ClassificationResult:
     explanation_method: str | None = None
 
 
+class ClassifierUnavailable(RuntimeError):
+    """El backend del modelo no respondió (p. ej. Ollama caído). Transitorio: la API
+    responde 503 para que el cliente reintente."""
+
+
 class HateSpeechClassifier(ABC):
     name: str = "base"
 
