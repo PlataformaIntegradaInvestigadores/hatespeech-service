@@ -20,7 +20,6 @@ from __future__ import annotations
 import json
 import logging
 import math
-import urllib.error
 import urllib.request
 
 from app.application.ports import ClassificationResult, ClassifierUnavailable, HateSpeechClassifier
@@ -104,7 +103,7 @@ class OllamaClassifier(HateSpeechClassifier):
         try:
             with urllib.request.urlopen(req, timeout=self.timeout) as resp:
                 return json.load(resp)
-        except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
+        except (OSError, ValueError) as exc:  # URLError y TimeoutError son OSError
             raise ClassifierUnavailable(f"Ollama no disponible ({path}): {exc}") from exc
 
     def _chat(self, sistema: str, text: str, **extra) -> tuple[str, dict]:
