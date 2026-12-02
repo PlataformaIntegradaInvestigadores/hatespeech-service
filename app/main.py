@@ -113,6 +113,9 @@ def _db_ok() -> bool:
         return False
 
 
+MODEL_SERVICE_NAMES = {"qwen": "modelo-qlora", "ollama": "modelo-ollama", "mock": "modelo-mock"}
+
+
 @app.get("/health", include_in_schema=False)
 def health():
     classifier = getattr(app.state, "classifier", None)
@@ -135,9 +138,7 @@ def health():
                 "group_status": "Operativo" if ok else "Caído",
                 "services": [
                     {
-                        "name": (
-                            "modelo-qlora" if settings.MODEL_BACKEND == "qwen" else "modelo-mock"
-                        ),
+                        "name": MODEL_SERVICE_NAMES[settings.MODEL_BACKEND],
                         "status": "ok" if model_ok else "error",
                         "device": classifier.device if model_ok else None,
                     },

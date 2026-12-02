@@ -17,6 +17,7 @@ estado de moderación (servicio a servicio).
 - PyJWT (tokens HS256 de `identity-service`)
 - Inferencia: PyTorch (CUDA), transformers, peft, bitsandbytes (4-bit NF4), accelerate
 - Backend `mock` sin GPU para desarrollo y CI
+- Backend `ollama` sin GPU para staging: modelo genérico zero-shot (no es el modelo de la TIC)
 
 ## Arquitectura
 
@@ -142,6 +143,29 @@ Linux o con los pesos en un volumen de Docker es bastante más rápido.
 
 > El backend `mock` es un clasificador léxico determinista que **no** es el modelo de la TIC;
 > solo imita su contrato para probar la política, la persistencia y la API.
+
+### Backend `ollama` (staging sin GPU)
+
+`MODEL_BACKEND=ollama` clasifica con un modelo genérico servido por Ollama (por defecto
+`gemma3:4b`, el mismo que usa rag-service), en CPU y sin entrenamiento propio. Sirve para que
+staging se comporte como con un modelo real; **no es el modelo de la TIC** y sus métricas no
+se han medido contra EcuHate-es, así que no sirve para evaluar la tesis.
+
+- `p_odio` = P(SI) / (P(SI) + P(NO)) sobre los logprobs del primer token de la respuesta. El
+  modelo suele estar muy seguro, así que casi siempre sale cerca de 0 o de 1 y la franja de
+  revisión (0.65-0.80) apenas se usa.
+- Explicación (`ollama_palabras_modelo`): solo si `p_odio >= 0.5`, una segunda llamada pide las
+  palabras ofensivas del texto. Es lo que dice el modelo, no una atribución por gradiente.
+- Latencia en ticcd (8 vCPU): ~4-5 s para texto sin odio, ~12 s con odio (dos llamadas); la
+  primera tras cargar el modelo tarda más. Si Ollama no responde, `/classify` devuelve 503
+  y social-service reintenta.
+
+```
+MODEL_BACKEND=ollama
+OLLAMA_URL=http://ollama:11434
+OLLAMA_MODEL=gemma3:4b
+MODEL_VERSION=ollama-gemma3-4b-zeroshot
+```
 
 ## Umbrales (congelados)
 
